@@ -11,18 +11,30 @@ const router = createRouter({
     },
     {
       path: '/',
-      name: 'Workspace',
+      name: 'WorkspaceLayout',
       component: () => import('../views/Workspace.vue'),
+      children: [
+        {
+          path: '',
+          name: 'Editor',
+          component: () => import('../components/Editor.vue'),
+        },
+        {
+          path: 'ai',
+          name: 'AiPage',
+          component: () => import('../components/AiPanel.vue'),
+        }
+      ]
     }
   ],
 });
 
 router.beforeEach((to, _from, next) => {
   const token = localStorage.getItem('token');
-  if (to.name !== 'Login' && !token) {
+    if (to.name !== 'Login' && !token) {
     next({ name: 'Login' });
   } else if (to.name === 'Login' && token) {
-    next({ name: 'Workspace' });
+    next({ name: 'Editor' });
   } else {
     next();
   }
