@@ -11,6 +11,7 @@ import { watch, computed } from 'vue';
 import { useDocumentStore } from '../stores/document';
 import { FontSize } from '../extensions/FontSize';
 import { LineHeight } from '../extensions/LineHeight';
+import { ListBackspaceHandler } from '../extensions/ListBackspaceHandler';
 
 // 内联 debounce 实现
 function debounce<T extends (...args: any[]) => any>(fn: T, delay: number) {
@@ -41,6 +42,7 @@ const editor = useEditor({
     FontFamily,
     FontSize,
     LineHeight,
+    ListBackspaceHandler,
   ],
   content: activeDoc.value?.content ?? '',
   onUpdate({ editor }) {
@@ -416,7 +418,6 @@ const setHighlight = (e: Event) => {
 }
 .tiptap li p {
   margin: 0;
-  display: inline-block;
 }
 
 /* 工具栏 select 去箭头美化 */
