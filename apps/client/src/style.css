@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+/* 移除Vite默认所有影响排版的全局样式，交由tailwind处理 */
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  color-scheme: light dark;
+}
+body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  min-height: 100vh;
+}
