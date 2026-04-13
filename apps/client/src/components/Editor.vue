@@ -324,16 +324,69 @@ const setHighlight = (e: Event) => {
       <BubbleMenu
         v-if="editor"
         :editor="editor"
-        :tippy-options="{ duration: 100 }"
-        class="flex items-center gap-0.5 p-1 bg-white border border-slate-200 shadow-xl rounded-lg text-slate-700 text-sm"
+        :tippy-options="{ duration: 100, placement: 'top' }"
+        class="flex items-center flex-wrap gap-0.5 px-2 py-1.5 bg-white border border-slate-200 shadow-xl rounded-lg text-slate-700 text-xs w-max max-w-lg"
       >
-        <button @click="editor.chain().focus().toggleBold().run()" :class="editor.isActive('bold') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-100'" class="w-7 h-7 rounded font-bold transition-colors">B</button>
-        <button @click="editor.chain().focus().toggleItalic().run()" :class="editor.isActive('italic') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-100'" class="w-7 h-7 rounded italic transition-colors">I</button>
-        <button @click="editor.chain().focus().toggleUnderline().run()" :class="editor.isActive('underline') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-100'" class="w-7 h-7 rounded underline transition-colors">U</button>
+        <!-- 标题级别 -->
+        <select
+          :value="getHeadingValue()"
+          @change="setHeading"
+          class="h-6 px-1 mr-1 rounded border-none bg-transparent hover:bg-slate-100 text-slate-700 text-xs cursor-pointer focus:outline-none"
+        >
+          <option v-for="o in HEADING_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
+        </select>
+
         <span class="w-px h-4 bg-slate-200 mx-1"></span>
-        <button @click="(editor as any).chain().focus().setHighlight({ color: '#fef08a' }).run()" class="w-7 h-7 flex items-center justify-center hover:bg-slate-100 rounded" title="黄色高亮"><span class="w-4 h-4 bg-yellow-200 rounded"></span></button>
-        <button @click="(editor as any).chain().focus().setHighlight({ color: '#fbcfe8' }).run()" class="w-7 h-7 flex items-center justify-center hover:bg-slate-100 rounded" title="粉色高亮"><span class="w-4 h-4 bg-pink-200 rounded"></span></button>
-        <button @click="(editor as any).chain().focus().unsetHighlight().run()" class="w-7 h-7 flex items-center justify-center hover:bg-slate-100 rounded text-xs opacity-60" title="清除高亮">✕</button>
+
+        <!-- 字号 -->
+        <select
+          @change="setFontSize"
+          class="h-6 px-1 rounded border border-transparent bg-transparent hover:bg-slate-100 text-slate-700 text-xs cursor-pointer focus:outline-none"
+        >
+          <option value="" disabled selected>字号</option>
+          <option v-for="s in FONT_SIZE_OPTIONS" :key="s" :value="s">{{ s }}</option>
+        </select>
+
+        <span class="w-px h-4 bg-slate-200 mx-1"></span>
+
+        <!-- 文字修饰 -->
+        <button @click="editor.chain().focus().toggleBold().run()" :class="editor.isActive('bold') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-100'" class="w-6 h-6 rounded font-bold transition-colors">B</button>
+        <button @click="editor.chain().focus().toggleItalic().run()" :class="editor.isActive('italic') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-100'" class="w-6 h-6 rounded italic transition-colors">I</button>
+        <button @click="editor.chain().focus().toggleUnderline().run()" :class="editor.isActive('underline') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-100'" class="w-6 h-6 rounded underline transition-colors">U</button>
+        <button @click="editor.chain().focus().toggleStrike().run()" :class="editor.isActive('strike') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-100'" class="w-6 h-6 rounded line-through transition-colors">S</button>
+        
+        <span class="w-px h-4 bg-slate-200 mx-1"></span>
+
+        <!-- 颜色拾取 -->
+        <label class="relative w-6 h-6 rounded flex items-center justify-center hover:bg-slate-100 cursor-pointer transition-colors" title="字体颜色">
+          <span class="font-bold text-[10px]" :style="{ color: (editor.getAttributes('textStyle') as any).color || '#1e293b' }">A</span>
+          <input type="color" class="absolute opacity-0 w-0 h-0" @input="setColor" />
+        </label>
+        
+        <label class="relative w-6 h-6 rounded flex items-center justify-center hover:bg-slate-100 cursor-pointer transition-colors" title="文本高亮">
+          <span class="text-[10px] font-bold px-0.5 rounded" :style="{ backgroundColor: (editor.getAttributes('highlight') as any).color || '#fef08a' }">H</span>
+          <input type="color" class="absolute opacity-0 w-0 h-0" @input="setHighlight" />
+        </label>
+
+        <span class="w-px h-4 bg-slate-200 mx-1"></span>
+
+        <!-- 列表 -->
+        <button @click="editor.chain().focus().toggleBulletList().run()" :class="editor.isActive('bulletList') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-100'" class="w-6 h-6 rounded flex items-center justify-center transition-colors" title="无序列表">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+        </button>
+        <button @click="editor.chain().focus().toggleOrderedList().run()" :class="editor.isActive('orderedList') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-100'" class="w-6 h-6 rounded flex items-center justify-center transition-colors" title="有序列表">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        </button>
+
+        <span class="w-px h-4 bg-slate-200 mx-1"></span>
+
+        <!-- 对齐方式 -->
+        <button v-for="align in ['left','center','right','justify']" :key="align" @click="editor.chain().focus().setTextAlign(align).run()" :class="editor.isActive({ textAlign: align }) ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-100'" class="w-6 h-6 rounded flex items-center justify-center transition-colors">
+          <svg v-if="align==='left'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg>
+          <svg v-else-if="align==='center'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg>
+          <svg v-else-if="align==='right'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg>
+          <svg v-else class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+        </button>
       </BubbleMenu>
 
     </template>
